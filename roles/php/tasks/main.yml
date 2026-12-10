@@ -1,0 +1,6 @@
+---
+- name: Установка PHP и необходимых расширений
+  ansible.builtin.apt:
+    name: "{{ php_modules }}"
+    state: present
+  notify: Restart apache

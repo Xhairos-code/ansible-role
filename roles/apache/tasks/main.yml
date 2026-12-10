@@ -1,0 +1,44 @@
+---
+- name: Установка пакета Apache2
+  ansible.builtin.apt:
+    name: apache2
+    state: present
+
+- name: Включение модуля mod_rewrite для ЧПУ WordPress
+  community.general.apache2_module:
+    name: rewrite
+    state: present
+  notify: Restart apache
+
+- name: Создание корневой директории сайта
+  ansible.builtin.file:
+    path: "{{ wp_docroot }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0755"
+
+- name: Копирование конфигурации виртуального хоста
+  ansible.builtin.template:
+    src: wordpress.conf.j2
+    dest: /etc/apache2/sites-available/wordpress.conf
+    mode: "0644"
+  notify: Restart apache
+
+- name: Активация виртуального хоста WordPress
+  ansible.builtin.command: a2ensite wordpress.conf
+  args:
+    creates: /etc/apache2/sites-enabled/wordpress.conf
+  notify: Restart apache
+
+- name: Отключение стандартного виртуального хоста 000-default
+  ansible.builtin.command: a2dissite 000-default.conf
+  args:
+    removes: /etc/apache2/sites-enabled/000-default.conf
+  notify: Restart apache
+
+- name: Запуск и добавление Apache в автозагрузку
+  ansible.builtin.service:
+    name: apache2
+    state: started
+    enabled: true

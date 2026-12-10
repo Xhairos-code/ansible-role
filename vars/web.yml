@@ -1,0 +1,23 @@
+---
+# Настройки веб-сервера и домена
+wp_domain: "wordpress.local"
+wp_docroot: "/var/www/wordpress"
+
+# Настройки MySQL
+mysql_root_password: "StrongRootPassword123!"
+wp_db_name: "wordpress_db"
+wp_db_user: "wp_user"
+wp_db_password: "StrongWpPassword123!"
+
+# Список необходимых пакетов PHP
+php_modules:
+  - php
+  - libapache2-mod-php
+  - php-mysql
+  - php-curl
+  - php-gd
+  - php-mbstring
+  - php-xml
+  - php-xmlrpc
+  - php-zip
+  - php-intl

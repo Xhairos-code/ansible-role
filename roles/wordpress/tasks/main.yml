@@ -1,0 +1,39 @@
+---
+- name: Установка утилит curl и tar
+  ansible.builtin.apt:
+    name:
+      - curl
+      - tar
+    state: present
+
+- name: Скачивание и распаковка архива WordPress
+  ansible.builtin.unarchive:
+    src: https://wordpress.org/wordpress-6.8.1.tar.gz
+    dest: "{{ wp_docroot }}"
+    remote_src: true
+    extra_opts: [--strip-components=1]
+    owner: www-data
+    group: www-data
+    creates: "{{ wp_docroot }}/wp-settings.php"
+
+#- name: Получение уникальных ключей безопасности (salts) с API WordPress
+#  ansible.builtin.uri:
+#    url: https://wordpress.org
+#    return_content: true
+#  register: wp_salts
+
+- name: Генерация конфигурационного файла wp-config.php
+  ansible.builtin.template:
+    src: wp-config.php.j2
+    dest: "{{ wp_docroot }}/wp-config.php"
+    owner: www-data
+    group: www-data
+    mode: "0640"
+
+- name: Проверка и установка прав на директорию WordPress
+  ansible.builtin.file:
+    path: "{{ wp_docroot }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    recurse: true
